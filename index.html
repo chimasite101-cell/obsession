@@ -1,0 +1,619 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>The Obsession Quotient</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,wght@0,300;0,400;1,300&family=DM+Serif+Display:ital@0;1&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #0c0b0a;
+    --surface: #131210;
+    --border: #222018;
+    --accent: #c9a96e;
+    --accent-dim: #7a6340;
+    --text: #ddd6cc;
+    --muted: #6a6058;
+    --red: #7a3535;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'DM Sans', sans-serif;
+    font-weight: 300;
+    min-height: 100vh;
+    font-size: 15px;
+    line-height: 1.7;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  .container {
+    max-width: 560px;
+    margin: 0 auto;
+    padding: 72px 24px 120px;
+  }
+
+  .header {
+    margin-bottom: 72px;
+    animation: up 0.9s ease both;
+  }
+
+  .eyebrow {
+    font-size: 10px;
+    letter-spacing: 0.22em;
+    text-transform: uppercase;
+    color: var(--muted);
+    margin-bottom: 28px;
+  }
+
+  .header h1 {
+    font-family: 'DM Serif Display', serif;
+    font-style: italic;
+    font-size: clamp(28px, 6vw, 42px);
+    font-weight: 400;
+    color: var(--text);
+    line-height: 1.15;
+    margin-bottom: 20px;
+  }
+
+  .header p {
+    font-size: 14px;
+    color: var(--muted);
+    line-height: 1.9;
+  }
+
+  .rule {
+    width: 32px;
+    height: 1px;
+    background: var(--accent-dim);
+    margin: 28px 0;
+  }
+
+  .algo-note {
+    font-size: 11px;
+    letter-spacing: 0.06em;
+    color: var(--muted);
+    font-style: italic;
+  }
+
+  #quiz-form {
+    display: flex;
+    flex-direction: column;
+    gap: 44px;
+  }
+
+  .q-block { animation: up 0.6s ease both; }
+
+  .q-meta {
+    display: flex;
+    align-items: baseline;
+    gap: 8px;
+    margin-bottom: 10px;
+  }
+
+  .q-num {
+    font-size: 10px;
+    letter-spacing: 0.18em;
+    color: var(--muted);
+    text-transform: uppercase;
+  }
+
+  .q-required { color: var(--accent-dim); font-size: 13px; }
+
+  .q-label {
+    display: block;
+    font-size: 14px;
+    color: var(--text);
+    margin-bottom: 14px;
+    font-weight: 300;
+  }
+
+  .q-optional-tag {
+    font-size: 10px;
+    color: var(--muted);
+    letter-spacing: 0.1em;
+    margin-left: 6px;
+    font-style: italic;
+  }
+
+  input[type="text"] {
+    width: 100%;
+    background: transparent;
+    border: none;
+    border-bottom: 1px solid var(--border);
+    color: var(--text);
+    padding: 10px 0;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 15px;
+    font-weight: 300;
+    outline: none;
+    transition: border-color 0.2s;
+  }
+
+  input[type="text"]:focus { border-bottom-color: var(--accent-dim); }
+  input[type="text"]::placeholder { color: var(--muted); font-style: italic; font-size: 13px; }
+
+  select {
+    width: 100%;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    color: var(--text);
+    padding: 12px 16px;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 14px;
+    font-weight: 300;
+    cursor: pointer;
+    outline: none;
+    appearance: none;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6' viewBox='0 0 10 6'%3E%3Cpath d='M1 1l4 4 4-4' stroke='%237a6340' stroke-width='1.2' fill='none' stroke-linecap='round'/%3E%3C/svg%3E");
+    background-repeat: no-repeat;
+    background-position: right 14px center;
+    transition: border-color 0.2s;
+  }
+
+  select:focus { border-color: var(--accent-dim); }
+  select option { background: #1a1814; }
+
+  .radio-group { display: flex; flex-direction: column; gap: 8px; }
+
+  .radio-option {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    cursor: pointer;
+    padding: 11px 14px;
+    border: 1px solid var(--border);
+    font-size: 14px;
+    font-weight: 300;
+    color: var(--text);
+    transition: border-color 0.2s, background 0.2s;
+    user-select: none;
+  }
+
+  .radio-option:hover { border-color: var(--accent-dim); background: #161410; }
+  .radio-option input { display: none; }
+
+  .radio-dot {
+    width: 12px;
+    height: 12px;
+    border: 1px solid var(--accent-dim);
+    border-radius: 50%;
+    flex-shrink: 0;
+    transition: all 0.2s;
+  }
+
+  .radio-option:has(input:checked) .radio-dot {
+    background: var(--accent);
+    border-color: var(--accent);
+    box-shadow: 0 0 6px rgba(201,169,110,0.35);
+  }
+
+  .radio-option:has(input:checked) { border-color: var(--accent-dim); background: #1a1610; }
+
+  textarea {
+    width: 100%;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    color: var(--text);
+    padding: 12px 16px;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 14px;
+    font-weight: 300;
+    outline: none;
+    resize: vertical;
+    min-height: 80px;
+    line-height: 1.7;
+    transition: border-color 0.2s;
+  }
+
+  textarea:focus { border-color: var(--accent-dim); }
+  textarea::placeholder { color: var(--muted); font-style: italic; font-size: 13px; }
+
+  .err-msg {
+    color: #8b4040;
+    font-size: 11px;
+    font-style: italic;
+    margin-top: 6px;
+    letter-spacing: 0.04em;
+    display: none;
+  }
+
+  .q-block.has-error .err-msg { display: block; }
+  .q-block.has-error select,
+  .q-block.has-error textarea { border-color: var(--red); }
+
+  .submit-btn {
+    width: 100%;
+    padding: 15px;
+    background: transparent;
+    border: 1px solid var(--accent-dim);
+    color: var(--accent);
+    font-family: 'DM Sans', sans-serif;
+    font-size: 11px;
+    font-weight: 400;
+    letter-spacing: 0.22em;
+    text-transform: uppercase;
+    cursor: pointer;
+    margin-top: 16px;
+    transition: all 0.3s ease;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .submit-btn::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: var(--accent);
+    transform: translateX(-101%);
+    transition: transform 0.4s cubic-bezier(0.77,0,0.18,1);
+    z-index: 0;
+  }
+
+  .submit-btn:hover::before { transform: translateX(0); }
+  .submit-btn:hover { color: var(--bg); }
+  .submit-btn:disabled { opacity: 0.5; cursor: not-allowed; }
+  .submit-btn span { position: relative; z-index: 1; }
+
+  #thankyou-view {
+    display: none;
+    animation: up 0.8s ease both;
+    padding-top: 80px;
+  }
+
+  #thankyou-view h2 {
+    font-family: 'DM Serif Display', serif;
+    font-style: italic;
+    font-size: 40px;
+    font-weight: 400;
+    color: var(--text);
+    margin-bottom: 28px;
+  }
+
+  #thankyou-view p {
+    font-size: 14px;
+    color: var(--muted);
+    line-height: 2.1;
+  }
+
+  @keyframes up {
+    from { opacity: 0; transform: translateY(16px); }
+    to   { opacity: 1; transform: translateY(0); }
+  }
+
+  .q-block:nth-child(1)  { animation-delay: 0.04s; }
+  .q-block:nth-child(2)  { animation-delay: 0.08s; }
+  .q-block:nth-child(3)  { animation-delay: 0.12s; }
+  .q-block:nth-child(4)  { animation-delay: 0.16s; }
+  .q-block:nth-child(5)  { animation-delay: 0.20s; }
+  .q-block:nth-child(6)  { animation-delay: 0.24s; }
+  .q-block:nth-child(7)  { animation-delay: 0.28s; }
+  .q-block:nth-child(8)  { animation-delay: 0.32s; }
+  .q-block:nth-child(9)  { animation-delay: 0.36s; }
+  .q-block:nth-child(10) { animation-delay: 0.40s; }
+  .q-block:nth-child(11) { animation-delay: 0.44s; }
+  .q-block:nth-child(12) { animation-delay: 0.48s; }
+  .q-block:nth-child(13) { animation-delay: 0.52s; }
+  .q-block:nth-child(14) { animation-delay: 0.56s; }
+</style>
+</head>
+<body>
+<div class="container">
+
+  <div id="form-view">
+    <div class="header">
+      <p class="eyebrow">The Obsession Quotient</p>
+      <h1>Your body already<br>knows the answer.</h1>
+      <p>Your mind is just catching up.<br>Don't think. Choose what pulls you first.</p>
+      <div class="rule"></div>
+      <p class="algo-note">The algorithm processes what you send.</p>
+    </div>
+
+    <form id="quiz-form" novalidate>
+
+      <!-- 00 optional name -->
+      <div class="q-block">
+        <div class="q-meta"><span class="q-num">00</span></div>
+        <label class="q-label">
+          Your name — or what you want to be called
+          <span class="q-optional-tag">optional</span>
+        </label>
+        <input type="text" name="name" placeholder="a name, an initial, nothing at all…">
+      </div>
+
+      <!-- 01 -->
+      <div class="q-block" data-required="true">
+        <div class="q-meta"><span class="q-num">01</span><span class="q-required">*</span></div>
+        <label class="q-label">What kind of pull hits you hardest?</label>
+        <select name="q1">
+          <option value="">—</option>
+          <option>Slow burn → can't stop thinking about it</option>
+          <option>Innocent first → then corrupted</option>
+          <option>Dominance that feels inevitable</option>
+          <option>"That shouldn't feel this good" energy</option>
+        </select>
+        <p class="err-msg">required *</p>
+      </div>
+
+      <!-- 02 -->
+      <div class="q-block" data-required="true">
+        <div class="q-meta"><span class="q-num">02</span><span class="q-required">*</span></div>
+        <label class="q-label">What do you crave more?</label>
+        <select name="q2">
+          <option value="">—</option>
+          <option>Being led into something new</option>
+          <option>Being pushed out of your comfort</option>
+          <option>Being understood without speaking</option>
+          <option>Losing control in safe hands</option>
+        </select>
+        <p class="err-msg">required *</p>
+      </div>
+
+      <!-- 03 -->
+      <div class="q-block" data-required="true">
+        <div class="q-meta"><span class="q-num">03</span><span class="q-required">*</span></div>
+        <label class="q-label">Which line lands in your body, not your head?</label>
+        <select name="q3">
+          <option value="">—</option>
+          <option>"Don't look away."</option>
+          <option>"I like when you listen."</option>
+          <option>"You'll ask for it."</option>
+          <option>"Be good."</option>
+          <option>"Look at me."</option>
+          <option>"Don't make me repeat myself."</option>
+        </select>
+        <p class="err-msg">required *</p>
+      </div>
+
+      <!-- 04 -->
+      <div class="q-block" data-required="true">
+        <div class="q-meta"><span class="q-num">04</span><span class="q-required">*</span></div>
+        <label class="q-label">When do you give in?</label>
+        <div class="radio-group">
+          <label class="radio-option">
+            <input type="radio" name="q4" value="When someone reads me too well">
+            <span class="radio-dot"></span>When someone reads me too well
+          </label>
+          <label class="radio-option">
+            <input type="radio" name="q4" value="When someone holds my face / jaw / throat">
+            <span class="radio-dot"></span>When someone holds my face / jaw / throat
+          </label>
+          <label class="radio-option">
+            <input type="radio" name="q4" value='When someone says "come here"'>
+            <span class="radio-dot"></span>When someone says "come here"
+          </label>
+        </div>
+        <p class="err-msg">required *</p>
+      </div>
+
+      <!-- 05 -->
+      <div class="q-block" data-required="true">
+        <div class="q-meta"><span class="q-num">05</span><span class="q-required">*</span></div>
+        <label class="q-label">How do you react when teased?</label>
+        <select name="q5">
+          <option value="">—</option>
+          <option>Test first, then fold</option>
+          <option>Instant weakness</option>
+          <option>Pretend not to care… (fail)</option>
+        </select>
+        <p class="err-msg">required *</p>
+      </div>
+
+      <!-- 06 -->
+      <div class="q-block" data-required="true">
+        <div class="q-meta"><span class="q-num">06</span><span class="q-required">*</span></div>
+        <label class="q-label">What earns your obedience?</label>
+        <select name="q6">
+          <option value="">—</option>
+          <option>Calm confidence</option>
+          <option>Hands + voice together</option>
+          <option>Consistency &amp; control</option>
+          <option>Someone who doesn't flinch</option>
+        </select>
+        <p class="err-msg">required *</p>
+      </div>
+
+      <!-- 07 -->
+      <div class="q-block" data-required="true">
+        <div class="q-meta"><span class="q-num">07</span><span class="q-required">*</span></div>
+        <label class="q-label">What "come here" tone shuts your brain off?</label>
+        <div class="radio-group">
+          <label class="radio-option">
+            <input type="radio" name="q7" value="Certain command">
+            <span class="radio-dot"></span>Certain command
+          </label>
+          <label class="radio-option">
+            <input type="radio" name="q7" value="Whispered tease">
+            <span class="radio-dot"></span>Whispered tease
+          </label>
+          <label class="radio-option">
+            <input type="radio" name="q7" value="Slow, deep, quiet certainty">
+            <span class="radio-dot"></span>Slow, deep, quiet certainty
+          </label>
+          <label class="radio-option">
+            <input type="radio" name="q7" value="The kind that leaves no room to think">
+            <span class="radio-dot"></span>The kind that leaves no room to think
+          </label>
+        </div>
+        <p class="err-msg">required *</p>
+      </div>
+
+      <!-- 08 -->
+      <div class="q-block" data-required="true">
+        <div class="q-meta"><span class="q-num">08</span><span class="q-required">*</span></div>
+        <label class="q-label">Your pattern when someone gets close:</label>
+        <div class="radio-group">
+          <label class="radio-option">
+            <input type="radio" name="q8" value="I test first">
+            <span class="radio-dot"></span>I test first
+          </label>
+          <label class="radio-option">
+            <input type="radio" name="q8" value="I crumble before I mean to">
+            <span class="radio-dot"></span>I crumble before I mean to
+          </label>
+          <label class="radio-option">
+            <input type="radio" name="q8" value="I provoke on purpose">
+            <span class="radio-dot"></span>I provoke on purpose
+          </label>
+          <label class="radio-option">
+            <input type="radio" name="q8" value="I act like I don't want it taken">
+            <span class="radio-dot"></span>I act like I don't want it taken
+          </label>
+        </div>
+        <p class="err-msg">required *</p>
+      </div>
+
+      <!-- 09 -->
+      <div class="q-block" data-required="true">
+        <div class="q-meta"><span class="q-num">09</span><span class="q-required">*</span></div>
+        <label class="q-label">What kind of touch makes your breath change?</label>
+        <select name="q9">
+          <option value="">—</option>
+          <option>Jaw / neck</option>
+          <option>Lower back, guiding</option>
+          <option>Hips, deliberate</option>
+          <option>Hand on chest, stopping me</option>
+          <option>Wrist, held still</option>
+        </select>
+        <p class="err-msg">required *</p>
+      </div>
+
+      <!-- 10 -->
+      <div class="q-block" data-required="true">
+        <div class="q-meta"><span class="q-num">10</span><span class="q-required">*</span></div>
+        <label class="q-label">How aware are you of what your body does to a room?</label>
+        <select name="q10">
+          <option value="">—</option>
+          <option>I know exactly what I'm doing</option>
+          <option>I move without thinking and get told later</option>
+          <option>I act innocent about it</option>
+          <option>I only realize when someone reacts</option>
+        </select>
+        <p class="err-msg">required *</p>
+      </div>
+
+      <!-- 11 -->
+      <div class="q-block" data-required="true">
+        <div class="q-meta"><span class="q-num">11</span><span class="q-required">*</span></div>
+        <label class="q-label">Which feels more dangerous to you?</label>
+        <div class="radio-group">
+          <label class="radio-option">
+            <input type="radio" name="q11" value="Someone who takes control immediately">
+            <span class="radio-dot"></span>Someone who takes control immediately
+          </label>
+          <label class="radio-option">
+            <input type="radio" name="q11" value="Someone who could — and you feel it — but waits">
+            <span class="radio-dot"></span>Someone who could — and you feel it — but waits
+          </label>
+          <label class="radio-option">
+            <input type="radio" name="q11" value="Someone who commands without raising their voice">
+            <span class="radio-dot"></span>Someone who commands without raising their voice
+          </label>
+        </div>
+        <p class="err-msg">required *</p>
+      </div>
+
+      <!-- 12 -->
+      <div class="q-block" data-required="true">
+        <div class="q-meta"><span class="q-num">12</span><span class="q-required">*</span></div>
+        <label class="q-label">What do you secretly crave but rarely say out loud?</label>
+        <textarea name="q12" placeholder="No performance. Just the truth your body already knows."></textarea>
+        <p class="err-msg">required *</p>
+      </div>
+
+      <!-- 13 -->
+      <div class="q-block" data-required="true">
+        <div class="q-meta"><span class="q-num">13</span><span class="q-required">*</span></div>
+        <label class="q-label">What makes you feel completely owned?</label>
+        <textarea name="q13" placeholder="The thing that makes you stop pretending."></textarea>
+        <p class="err-msg">required *</p>
+      </div>
+
+      <button type="submit" class="submit-btn"><span>Submit</span></button>
+
+    </form>
+  </div>
+
+  <!-- THANK YOU -->
+  <div id="thankyou-view">
+    <p class="eyebrow">Received</p>
+    <h2>Good.</h2>
+    <div class="rule"></div>
+    <p>
+      Your body told the truth<br>
+      even if your mind hesitated.<br><br>
+      <span style="color:#3e3830; font-style:italic;">The algorithm processes what you send.</span>
+    </p>
+  </div>
+
+</div>
+<script>
+  const labels = {
+    name: 'Name / hint',
+    q1:  'Pull that hits hardest',
+    q2:  'What they crave',
+    q3:  'Line that lands in the body',
+    q4:  'When they give in',
+    q5:  'Reaction when teased',
+    q6:  'What earns obedience',
+    q7:  '"Come here" tone',
+    q8:  'Pattern when someone gets close',
+    q9:  'Touch that changes the breath',
+    q10: 'Awareness of body language',
+    q11: 'What feels more dangerous',
+    q12: 'Secretly craves',
+    q13: 'What makes them feel owned'
+  };
+
+  document.getElementById('quiz-form').addEventListener('submit', async function(e) {
+    e.preventDefault();
+    const required = document.querySelectorAll('.q-block[data-required]');
+    let valid = true;
+
+    required.forEach(block => {
+      block.classList.remove('has-error');
+      const sel  = block.querySelector('select');
+      const ta   = block.querySelector('textarea');
+      const radios = block.querySelectorAll('input[type="radio"]');
+      let val = '';
+      if (sel) val = sel.value;
+      else if (ta) val = ta.value.trim();
+      else if (radios.length) val = block.querySelector('input[type="radio"]:checked')?.value || '';
+      if (!val) { block.classList.add('has-error'); valid = false; }
+    });
+
+    if (!valid) {
+      document.querySelector('.q-block.has-error')?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      return;
+    }
+
+    const btn = document.querySelector('.submit-btn');
+    btn.disabled = true;
+    btn.querySelector('span').textContent = 'Sending…';
+
+    const fd = new FormData(document.getElementById('quiz-form'));
+    const payload = {};
+    for (const [k, v] of fd.entries()) payload[labels[k] || k] = v;
+
+    try {
+      const res = await fetch('https://formspree.io/f/xpqjgzdl', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' },
+        body: JSON.stringify(payload)
+      });
+      if (!res.ok) throw new Error();
+      document.getElementById('form-view').style.display = 'none';
+      document.getElementById('thankyou-view').style.display = 'block';
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    } catch {
+      btn.disabled = false;
+      btn.querySelector('span').textContent = 'Submit';
+      alert('Something went wrong. Please try again.');
+    }
+  });
+</script>
+</body>
+</html>
